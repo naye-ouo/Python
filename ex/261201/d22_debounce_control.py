@@ -26,7 +26,6 @@ def debounce_control(now) -> int:
         since = now
     elif time.ticks_diff(now, since) >= DEBOUNCE_MS:
         stable = raw
-    
     return stable
 
 def button_control() -> int:
@@ -36,8 +35,7 @@ def button_control() -> int:
         if was_pressed == False:
             index = index + 1
             if index >= len(levels):
-                index = 0
-                
+                index = 0           
     if stable_value == 0:
         was_pressed = True
     else:
