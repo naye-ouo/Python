@@ -66,16 +66,18 @@ def send(msg):
 
 #타이머 인터럽트 처리
 def timer_isr(t):
-    global isr_cnt, flag_10ms
-    isr_cnt += 1
-    if isr_cnt % 10 == 0:
-        flag_10ms = True
-    if isr_cnt >= 1000:
-        isr_cnt = 0
+    global isr_cnt, flag_10ms #전역 변수의 값을 수정할 수 있도록 함
+    isr_cnt += 1 #인터럽트 발생 횟수를 1 증가시킴
+    if isr_cnt % 10 == 0: #10ms가 지났는지 확인함
+        flag_10ms = True  #10ms가 지났다고 표시함
+    if isr_cnt >= 1000:   #1000ms가 지났는지 확인함
+        isr_cnt = 0 #카운트를 초기화함
 
+#10ms 마다 명령어 처리하기
 def task_10ms():
     global btn_last, command
-    if command:                                 
+    if command: #빈 문자열이면 False, 내용이 있는 문자열이면 True
+                #스마트폰으로부터 받은 명령어가 있는가? T/F                            
         if command == "1":
             flash.duty(BRIGHT)
             red.value(0)
@@ -86,32 +88,33 @@ def task_10ms():
             send("플래시 꺼짐")
         else:
             send("모르는 명령: " + command)
-        flash.duty(int(command))                
+        flash.duty(int(command)) #int(command) 는 그냥 형변환만 함               
         send("밝기: " + str(int(command)/1023 * 100) + "%") 
-        command = ""                            
-        
-        
-    now = btn.value()
-    if btn_last == 1 and now == 0:              
+        command = ""   #처리한 명령어 비우기                        
+
+    #PULL_UP 0 : 눌림 / 1 : 뗌    
+    now = btn.value() #현재 버튼의 상태를 담음
+    if btn_last == 1 and now == 0: #btn_last 이전 버튼 상태            
         send("보드 버튼 눌림")
     btn_last = now
 
-tmr = Timer(0)
+tmr = Timer(0) #0번 타이머 객체 생성
 tmr.init(period=1, mode=Timer.PERIODIC, callback=timer_isr)
-advertise()
-print("이름 알리는 중:", NAME)
+#실행 주기를 1ms로 설정하고 주기적으로 반복 실행하도록 설정하며, 타이머가 작동할 때 timer_isr 함수를 계속 실행함
+advertise()#주기적으로 자신의 존재를 알림
+print("이름 알리는 중:", NAME)#보드 이름 콘솔에 출력
 
-try:
+try: #에외처리 문법 try : 실행할 코드
     while True:
         if flag_10ms:
             flag_10ms = False
             task_10ms()
-except KeyboardInterrupt:
-    tmr.deinit()
-    flash.duty(0)
-    flash.deinit()
-    ble.gap_advertise(None)
-    ble.active(False)
-    red.value(1)
-    print("정지")
+except KeyboardInterrupt: #예외처리 문법 except : 예외가 발생했을 때 실행할 코드
+    tmr.deinit()   #타이머 작동 중지
+    flash.duty(0)  #플래시 LED 밝기를 0으로 설정
+    flash.deinit() #PWM 기능 해제
+    ble.gap_advertise(None) #블루투스 광고 중지
+    ble.active(False) #블루투스 비활성화
+    red.value(1) #빨간색 LED 끄기
+    print("정지") #종료 메시지 출력
 
