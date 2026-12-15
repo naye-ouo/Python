@@ -1,11 +1,11 @@
 import bluetooth, time
 from machine import Pin, PWM, Timer
 
-NAME = "CAM-DW201-김나예"                         # ★ 내 이름으로 바꾼다 (예: CAM-DW502-홍길동, 한글 5글자까지)
+NAME = "CAM-DW201-김나예"                        # ★ 내 이름으로 바꾼다 (예: CAM-DW502-홍길동, 한글 5글자까지)
 btn = Pin(0, Pin.IN, Pin.PULL_UP)               # 누르면 0
 flash = PWM(Pin(4), freq=1000, duty=0)          # 플래시 밝기 0~1023 (직시 금지)
 red = Pin(33, Pin.OUT, value=1)                 # 빨간 LED: 0 이 켜짐
-#BRIGHT = 60                                     # 약한 밝기
+BRIGHT = 60                                     # 약한 밝기
 
 # ── 블루투스: 보드→폰(TX) 통로와 폰→보드(RX) 통로를 둘 다 만든다 ──
 UART = bluetooth.UUID("6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
@@ -59,32 +59,26 @@ def timer_isr(t):
         isr_cnt = 0
 
 def task_10ms():
-    global btn_last, command, count
+    global btn_last, command
     if command:                                 # 폰에서 온 명령이 있으면 처리한다
         if command == "1":
-            flash.duty(60)
+            flash.duty(BRIGHT)
             red.value(0)
             send("플래시 켜짐")
-            
-        elif command == "2":
-            flash.duty(512)
-            red.value(0)
-            send("플래시 2단계 켜짐")
-            
         elif command == "0":
             flash.duty(0)
             red.value(1)
             send("플래시 꺼짐")
         else:
             send("모르는 명령: " + command)
+        flash.duty(int(command))                # 원하는 숫자로 밝기 조정
+        send("밝기: " + str(int(command)/1023 * 100) + "%") 
         command = ""                            # 처리했으니 포스트잇을 뗀다
+        
+        
     now = btn.value()
     if btn_last == 1 and now == 0:              # 보드 버튼 → 폰으로 알림
-        count += 1
-        msg = "누름 %d" % count
-        print(msg)
-        if conn is not None:                    # 숫자 증가하게끔 처리
-            ble.gatts_notify(conn, tx_handle, msg.encode())
+        send("보드 버튼 눌림")
     btn_last = now
 
 tmr = Timer(0)
