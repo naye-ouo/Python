@@ -38,11 +38,9 @@ try:
         print("50")
         time.sleep(2)
         
-except KeyboardInturrupt:
+except KeyboardInterrupt:
     M1_motor.deinit()
     M2_motor.deinit()
     M3_motor.deinit()
     M4_motor.deinit()
     print("코드를 종료합니다.")
-
-알았어 그러면 내가 이거 수정해볼게 쉿 조용
