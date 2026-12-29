@@ -32,6 +32,7 @@ beat_list = [
     yak, kang, yak, yak, kang, kang, yak,
     kang, yak, kang, yak, kang, kang, kang,
     kang, yak, yak, yak, kang, kang, yak,
+    yak, kang, yak, yak, kang, kang, yak
 ]
 
 try:
